@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C'est ANGI CRÊPES - Nos Créations</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #fcf9f2; 
+            color: #3b2314; 
+            margin: 0; 
+            padding-bottom: 100px; 
+        }
+
+        /* --- EN-TÊTE --- */
+        header {
+            background-color: #3b2314;
+            color: #ffffff;
+            text-align: center;
+            padding: 35px 20px;
+            border-bottom: 5px solid #f4b232;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.8rem;
+            color: #f4b232;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            margin: 10px 0 0 0;
+            font-size: 1.2rem;
+            color: #fdf8f2;
+            font-style: italic;
+        }
+
+        /* --- CONTENEUR DES CARTES --- */
+        .main-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .carte-container { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 25px; 
+        }
+
+        .carte { 
+            background: #fff; 
+            border-radius: 16px; 
+            overflow: hidden; 
+            box-shadow: 0 6px 20px rgba(59, 35, 20, 0.08); 
+            display: flex; 
+            flex-direction: column; 
+            border: 1px solid #f3ebd8;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .carte:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(59, 35, 20, 0.15);
+        }
+
+        .carte img { 
+            width: 100%; 
+            height: 190px; 
+            object-fit: cover; 
+            border-bottom: 3px solid #f4b232;
+        }
+
+        .carte-content { 
+            padding: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            flex-grow: 1; 
+        }
+
+        .carte h3 { 
+            margin: 0 0 8px 0; 
+            color: #3b2314; 
+            font-size: 1.3rem; 
+        }
+
+        .carte p { 
+            color: #6d523f; 
+            font-size: 0.95rem; 
+            margin: 0 0 15px 0; 
+            flex-grow: 1; 
+        }
+
+        .prix { 
+            color: #d99311; 
+            font-weight: bold; 
+            font-size: 1.3rem; 
+            margin-bottom: 15px; 
+        }
+
+        /* --- BOUTON AJOUTER --- */
+        .btn-ajouter { 
+            background: #f4b232; 
+            border: none; 
+            padding: 12px; 
+            width: 100%; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            color: #3b2314; 
+            cursor: pointer; 
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+
+        .btn-ajouter:hover { 
+            background: #df9e22; 
+        }
+
+        /* --- BARRE DE PANIER FLOTTANTE (PRO) --- */
+        #barre-panier {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #3b2314;
+            color: #ffffff;
+            padding: 15px 25px;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+            border-top: 4px solid #f4b232;
+            z-index: 1000;
+        }
+
+        .panier-info-texte {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .panier-info-texte span {
+            color: #f4b232;
+            font-weight: bold;
+        }
+
+        .btn-ouvrir-panier {
+            background-color: #f4b232;
+            color: #3b2314;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-ouvrir-panier:hover {
+            background-color: #df9e22;
+        }
+
+        /* --- FENÊTRE MODALE DU PANIER --- */
+        #modal-panier {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-contenu {
+            background-color: #ffffff;
+            color: #3b2314;
+            width: 90%;
+            max-width: 450px;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            box-sizing: border-box;
+            position: relative;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f3ebd8;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.4rem;
+            color: #3b2314;
+        }
+
+        .btn-fermer {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .liste-articles-modal {
+            max-height: 220px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 5px;
+        }
+
+        .article-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #fcf9f2;
+            font-size: 0.95rem;
+        }
+
+        .btn-supprimer {
+            background-color: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .btn-supprimer:hover {
+            background-color: #cc0000;
+        }
+
+        .modal-footer {
+            border-top: 2px solid #f3ebd8;
+            padding-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .total-modal {
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-valider-whatsapp {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.2s;
+        }
+
+        .btn-valider-whatsapp:hover {
+            background-color: #1ebe5d;
+        }
+
+        /* --- PIED DE PAGE --- */
+        footer {
+            background-color: #3b2314;
+            color: #ffffff;
+            text-align: center;
+            padding: 35px 20px;
+            margin-top: 60px;
+            border-top: 5px solid #f4b232;
+        }
+
+        footer h2 {
+            color: #f4b232;
+            margin-top: 0;
+            font-size: 1.8rem;
+        }
+
+        .contact-info {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 15px 0;
+            background: rgba(244, 178, 50, 0.2);
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 30px;
+            border: 2px solid #f4b232;
+        }
+
+        .contact-info a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .footer-details {
+            font-size: 1.1rem;
+            color: #fcf9f2;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- EN-TÊTE -->
+    <header>
+        <h1>C'est ANGI CRÊPES</h1>
+        <p>Des crêpes pour tous les goûts ! Fait avec amour pour vous !</p>
+    </header>
+
+    <!-- MENU PRINCIPAL -->
+    <div class="main-container">
+        <div class="carte-container">
+            
+            <!-- 1. Crêpe au Chocolat -->
+            <div class="carte">
+                <img src="images/Crepes-au-chocolat.jpg" alt="Crêpe au Chocolat">
+                <div class="carte-content">
+                    <h3>Crêpe au Chocolat</h3>
+                    <p>Délicieuses crêpes nappées d'un chocolat fondant.</p>
+                    <span class="prix">2000 FCFA</span>
+                    <button class="btn-ajouter" onclick="ajouterAuPanier('Crêpe au Chocolat', 2000)">Ajouter au panier</button>
+                </div>
+            </div>
+
+            <!-- 2. Crêpe Nature -->
+            <div class="carte">
+                <img src="images/crêpes nature.jpg" alt="Crêpe Nature">
+                <div class="carte-content">
+                    <h3>Crêpe Nature</h3>
+                    <p>Le goût authentique et moelleux de la crêpe.</p>
+                    <span class="prix">1500 FCFA</span>
+                    <button class="btn-ajouter" onclick="ajouterAuPanier('Crêpe Nature', 1500)">Ajouter au panier</button>
+                </div>
+            </div>
+
+            <!-- 3. Crêpe au Saucisson -->
+            <div class="carte">
+                <img src="images/crêpes saucisson.jpg" alt="Crêpe au Saucisson">
+                <div class="carte-content">
+                    <h3>Crêpe au Saucisson</h3>
+                    <p>Salée, croustillante et savoureuse.</p>
+                    <span class="prix">2500 FCFA</span>
+                    <button class="btn-ajouter" onclick="ajouterAuPanier('Crêpe au Saucisson', 2500)">Ajouter au panier</button>
+                </div>
+            </div>
+
+            <!-- 4. Crêpe à la Viande Hachée -->
+            <div class="carte">
+                <img src="images/crêpes viande hachée.jpg" alt="Crêpe à la Viande Hachée">
+                <div class="carte-content">
+                    <h3>Crêpe à la Viande Hachée</h3>
+                    <p>BIEN GARNIES - Un délice salé incontournable.</p>
+                    <span class="prix">2500 FCFA</span>
+                    <button class="btn-ajouter" onclick="ajouterAuPanier('Crêpe à la Viande Hachée', 2500)">Ajouter au panier</button>
+                </div>
+            </div>
+
+            <!-- 5. Pancake Nature -->
+            <div class="carte">
+                <img src="images/pancake nature.jpg" alt="Pancake Nature">
+                <div class="carte-content">
+                    <h3>Pancake Nature</h3>
+                    <p>Moelleux à souhait, parfaits pour le goûter.</p>
+                    <span class="prix">2000 FCFA</span>
+                    <button class="btn-ajouter" onclick="ajouterAuPanier('Pancake Nature', 2000)">Ajouter au panier</button>
+                </div>
+            </div>
+
+            <!-- 6. Pancake au Chocolat -->
+            <div class="carte">
+                <img src="images/pancake au chocolat.jpg" alt="Pancake au Chocolat">
+                <div class="carte-content">
+                    <h3>Pancake au Chocolat</h3>
+                    <p>Nappés généreusement de chocolat.</p>
+                    <span class="prix">2500 FCFA</span>
+                    <button class="btn-ajouter" onclick="ajouterAuPanier('Pancake au Chocolat', 2500)">Ajouter au panier</button>
+                </div>
+            </div>
+
+            <!-- 7. Crêpe Marbrée -->
+            <div class="carte">
+                <img src="images/crêpes marbré.jpg" alt="Crêpe Marbrée">
+                <div class="carte-content">
+                    <h3>Crêpe Marbrée</h3>
+                    <p>Le mariage parfait entre la pâte et le chocolat.</p>
+                    <span class="prix">1500 FCFA</span>
+                    <button class="btn-ajouter" onclick="ajouterAuPanier('Crêpe Marbrée', 1500)">Ajouter au panier</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- BARRE DE PANIER FIXE EN BAS -->
+    <div id="barre-panier">
+        <div class="panier-info-texte">
+            🛒 <span id="compte-articles">0</span> article(s) — Total : <span id="total-prix">0</span> FCFA
+        </div>
+        <button class="btn-ouvrir-panier" onclick="ouvrirPanier()">Voir mon panier</button>
+    </div>
+
+    <!-- FENÊTRE MODALE (DÉTAILS DU PANIER) -->
+    <div id="modal-panier">
+        <div class="modal-contenu">
+            <div class="modal-header">
+                <h2>Votre Panier 🛒</h2>
+                <button class="btn-fermer" onclick="fermerPanier()">&times;</button>
+            </div>
+            <div class="liste-articles-modal" id="liste-articles-modal">
+                <!-- Les articles ajoutés apparaîtront ici -->
+                <p style="text-align: center; color: #888;">Votre panier est vide</p>
+            </div>
+            <div class="modal-footer">
+                <div class="total-modal">
+                    <span>Total :</span>
+                    <span id="total-modal-prix" style="color: #d99311;">0 FCFA</span>
+                </div>
+                <button class="btn-valider-whatsapp" onclick="validerPanierWhatsApp()">Commander sur WhatsApp 📱</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIED DE PAGE -->
+    <footer>
+        <h2>POUR COMMANDER</h2>
+        <div class="contact-info">
+            <a href="https://wa.me/237687419350?text=Bonjour,%20je%20souhaite%20commander%20vos%20crêpes" target="_blank">
+                📞 +237 6 87 41 93 50
+            </a>
+        </div>
+        <div class="footer-details">
+            📍 DOUALA &nbsp;|&nbsp; 🛵 LIVRAISON RAPIDE & SÉCURISÉE PARTOUT !
+        </div>
+    </footer>
+
+    <!-- SCRIPT DU PANIER PROFESSIONNEL -->
+    <script>
+        let panier = [];
+
+        function ajouterAuPanier(nom, prix) {
+            panier.push({ nom: nom, prix: prix });
+            mettreAJourPanier();
+            
+            // Petit effet visuel discret ou simple alerte élégante
+            const notification = document.createElement('div');
+            notification.innerText = "✓ " + nom + " ajouté !";
+            notification.style.position = "fixed";
+            notification.style.top = "20px";
+            notification.style.right = "20px";
+            notification.style.backgroundColor = "#25D366";
+            notification.style.color = "white";
+            notification.style.padding = "10px 20px";
+            notification.style.borderRadius = "8px";
+            notification.style.boxShadow = "0 4px 10px rgba(0,0,0,0.2)";
+            notification.style.zIndex = "3000";
+            notification.style.fontWeight = "bold";
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 2000);
+        }
+
+        function mettreAJourPanier() {
+            let totalArticles = panier.length;
+            let totalPrix = 0;
+            let contenuModalHtml = "";
+
+            if (panier.length === 0) {
+                contenuModalHtml = '<p style="text-align: center; color: #888;">Votre panier est vide</p>';
+            } else {
+                for (let i = 0; i < panier.length; i++) {
+                    totalPrix += panier[i].prix;
+                    contenuModalHtml += `
+                        <div class="article-item">
+                            <span><b>${panier[i].nom}</b><br><small style="color:#d99311;">${panier[i].prix} FCFA</small></span>
+                            <button class="btn-supprimer" onclick="supprimerArticle(${i})">Retirer</button>
+                        </div>
+                    `;
+                }
+            }
+
+            document.getElementById('compte-articles').innerText = totalArticles;
+            document.getElementById('total-prix').innerText = totalPrix;
+            document.getElementById('total-modal-prix').innerText = totalPrix + " FCFA";
+            document.getElementById('liste-articles-modal').innerHTML = contenuModalHtml;
+        }
+
+        function supprimerArticle(index) {
+            panier.splice(index, 1);
+            mettreAJourPanier();
+        }
+
+        function ouvrirPanier() {
+            document.getElementById('modal-panier').style.display = 'flex';
+        }
+
+        function fermerPanier() {
+            document.getElementById('modal-panier').style.display = 'none';
+        }
+
+        function validerPanierWhatsApp() {
+            if (panier.length === 0) {
+                alert("Votre panier est vide !");
+                return;
+            }
+
+            let message = "Bonjour, je souhaite commander :\n";
+            let totalPrix = 0;
+
+            for (let i = 0; i < panier.length; i++) {
+                message += "• " + panier[i].nom + " (" + panier[i].prix + " FCFA)\n";
+                totalPrix += panier[i].prix;
+            }
+
+            message += "\n*Total à payer : " + totalPrix + " FCFA*";
+
+            let numeroWhatsApp = "237687419350";
+            let url = "https://wa.me/" + numeroWhatsApp + "?text=" + encodeURIComponent(message);
+
+            window.open(url, '_blank');
+        }
+    </script>
+
+</body>
+</html>
